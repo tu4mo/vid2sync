@@ -109,7 +109,7 @@ export function Timeline({
   const width = visibleSeconds * pixelsPerSecond
   const snap = useSnap(clips, time, pixelsPerSecond)
 
-  const hasClips = !!(clips.video || clips.audio)
+  const hasClips = clips.video !== null || clips.audio !== null
   // What both lanes take: each picks its own clip, selection and volume out of these.
   const laneProps = {
     clips,

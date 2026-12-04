@@ -29,6 +29,7 @@ try {
 
   const files = await page.evaluate(async () => {
     const url = '/mediabunny.mjs'
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- loaded by URL in the page, so it can't be typed
     const mb: typeof import('mediabunny') = await import(url)
     const SAMPLE_RATE = 48000
     const FPS = 30
@@ -53,7 +54,11 @@ try {
       return new Promise<string>((resolve) => {
         const reader = new FileReader()
         reader.addEventListener('load', () =>
-          resolve(String(reader.result).split(',')[1]),
+          resolve(
+            typeof reader.result === 'string'
+              ? reader.result.split(',')[1]
+              : '',
+          ),
         )
         reader.readAsDataURL(new Blob([buffer]))
       })
@@ -68,10 +73,13 @@ try {
     const drawing = canvas.getContext('2d')!
     const frames = new mb.CanvasSource(canvas, {
       codec: 'avc',
-      bitrate: 500_000,
+      quality: new mb.Quality({ bitrate: 500_000 }),
       keyFrameInterval: 2,
     })
-    const sound = new mb.AudioBufferSource({ codec: 'aac', bitrate: 128_000 })
+    const sound = new mb.AudioBufferSource({
+      codec: 'aac',
+      quality: new mb.Quality({ bitrate: 128_000 }),
+    })
     mp4.addVideoTrack(frames, { frameRate: FPS })
     mp4.addAudioTrack(sound)
     await mp4.start()

@@ -83,6 +83,7 @@ export function SyncLane({ video, audio, viewport, onEdit }: Props) {
                   className="field-sizing-content h-5 min-w-[4ch] rounded-md border border-accent bg-bg px-1 text-right outline-none not-supports-[field-sizing:content]:w-16"
                   aria-label="Audio offset (ms)"
                   inputMode="numeric"
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- the field opens on a click, to be typed in
                   autoFocus
                   value={editing.draft}
                   onFocus={(e) => e.currentTarget.select()}

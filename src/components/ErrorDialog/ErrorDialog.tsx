@@ -24,6 +24,7 @@ export function ErrorDialog({ message, onClose }: Props) {
   }, [message])
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- Esc closes it from the keyboard
     <dialog
       ref={ref}
       className="m-auto max-w-md rounded-xl border border-line bg-panel text-fg shadow-2xl backdrop:bg-black/60"

@@ -166,7 +166,7 @@ export function App() {
             <Toolbar
               disabled={busy}
               playing={playing}
-              hasClips={!!(clips.video || clips.audio)}
+              hasClips={clips.video !== null || clips.audio !== null}
               canExport={!!clips.video}
               autoSync={autoSyncFor(clips, foundSyncOffset)}
               onAutoSync={autoSyncTo}

@@ -34,6 +34,7 @@ type AnalyzeOptions = { base64: string; levelSeconds: number }
 /** Runs in the page, so it can't use anything from this module: decodes the exported MP4 with Mediabunny and measures it. */
 async function analyzeExport({ base64, levelSeconds }: AnalyzeOptions) {
   const url = '/node_modules/mediabunny/dist/bundles/mediabunny.mjs'
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- loaded by URL in the page, so it can't be typed
   const mediabunny: typeof import('mediabunny') = await import(url)
   const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
   const input = new mediabunny.Input({
@@ -48,7 +49,7 @@ async function analyzeExport({ base64, levelSeconds }: AnalyzeOptions) {
   const videoDuration = await videoTracks[0].computeDuration()
 
   // Flatten channel 0 into one timeline-aligned array, starting at t = 0.
-  const sampleRate = audioTracks[0].sampleRate
+  const sampleRate = await audioTracks[0].getSampleRate()
   const samples: number[] = []
   for await (const { buffer, timestamp } of new mediabunny.AudioBufferSink(
     audioTracks[0],

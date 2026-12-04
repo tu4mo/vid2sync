@@ -20,7 +20,9 @@ const mb = vi.hoisted(() => {
     module: {
       ALL_FORMATS: [],
       Quality: vi.fn(),
-      getFirstEncodableAudioCodec: vi.fn(async () => 'aac' as string | null),
+      getFirstEncodableAudioCodec: vi.fn<() => Promise<string | null>>(
+        async () => 'aac',
+      ),
       BlobSource: vi.fn(),
       Mp4OutputFormat: vi.fn(),
       BufferTarget: class {
@@ -165,7 +167,7 @@ describe('saveExport', () => {
         audio: { discard: true },
       }),
     )
-    expect(mixContext()?.length).toBe(10 * SAMPLE_RATE)
+    expect(mixContext().length).toBe(10 * SAMPLE_RATE)
     expect(mb.state.inputs[0].dispose).toHaveBeenCalled()
   })
 
@@ -178,7 +180,7 @@ describe('saveExport', () => {
     expect(mb.module.Conversion.init).toHaveBeenCalledWith(
       expect.objectContaining({ trim: { start: 3, end: 6 } }),
     )
-    expect(mixContext()?.length).toBe(3 * SAMPLE_RATE)
+    expect(mixContext().length).toBe(3 * SAMPLE_RATE)
   })
 
   it('mixes the tracks from the start of the trim at their gains', async () => {
@@ -188,7 +190,7 @@ describe('saveExport', () => {
     }
     await exportBlob(clips)
 
-    const audioContext = mixContext()!
+    const audioContext = mixContext()
     expect(
       audioContext.sources.map((source) => source.start.mock.calls[0]),
     ).toEqual([
@@ -201,7 +203,7 @@ describe('saveExport', () => {
   it('leaves muted tracks out of the mix', async () => {
     const clips: Clips = { video: clip(0, 10), audio: clip(0, 10) }
     await exportBlob(clips, { video: 0, audio: 1 })
-    expect(mixContext()?.sources).toHaveLength(1)
+    expect(mixContext().sources).toHaveLength(1)
   })
 
   it('explains why the video stream can’t be written', async () => {

@@ -70,7 +70,8 @@ export async function loadClip(
       .catch(() => null),
   ])
 
-  const duration = metaDuration || buffer?.duration || 0
+  // The metadata gives 0 when it has no duration.
+  const duration = metaDuration > 0 ? metaDuration : (buffer?.duration ?? 0)
   if (!duration) {
     URL.revokeObjectURL(url)
     throw new Error(
@@ -90,8 +91,16 @@ export async function loadClip(
   }
 }
 
-const VIDEO_EXTENSIONS = ['mov', 'mp4', 'm4v', 'webm', 'mkv', 'avi', '3gp']
-const AUDIO_EXTENSIONS = [
+const VIDEO_EXTENSIONS = new Set([
+  'mov',
+  'mp4',
+  'm4v',
+  'webm',
+  'mkv',
+  'avi',
+  '3gp',
+])
+const AUDIO_EXTENSIONS = new Set([
   'mp3',
   'wav',
   'm4a',
@@ -102,7 +111,7 @@ const AUDIO_EXTENSIONS = [
   'aif',
   'aiff',
   'caf',
-]
+])
 
 /** Picks the track a file belongs on, by MIME type or else extension; null if neither. */
 function kindForFile(file: File): TrackKind | null {
@@ -114,10 +123,10 @@ function kindForFile(file: File): TrackKind | null {
   }
   // Files dragged from some apps (e.g. macOS Photos) can arrive without a MIME type.
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
-  if (VIDEO_EXTENSIONS.includes(ext)) {
+  if (VIDEO_EXTENSIONS.has(ext)) {
     return 'video'
   }
-  if (AUDIO_EXTENSIONS.includes(ext)) {
+  if (AUDIO_EXTENSIONS.has(ext)) {
     return 'audio'
   }
   return null
@@ -135,27 +144,18 @@ type FileRoutes = {
  * kind is left out rather than racing the first.
  */
 export function routeFiles(files: File[]): FileRoutes {
-  return files.reduce<FileRoutes>(
-    (routes, file) => {
-      const kind = kindForFile(file)
-      if (!kind) {
-        return {
-          ...routes,
-          error: `“${file.name}” doesn’t look like a video or audio file.`,
-        }
-      }
-      if (routes.imports.some((imported) => imported.kind === kind)) {
-        return {
-          ...routes,
-          error: `Only one ${kind} file can be imported at a time.`,
-        }
-      }
-      return { ...routes, imports: [...routes.imports, { file, kind }] }
-    },
-    {
-      imports: [],
-      // A drop can hold no files, as when dragging from Photos goes wrong.
-      error: files.length === 0 ? 'The drop didn’t contain a file.' : null,
-    },
-  )
+  const imports: FileRoutes['imports'] = []
+  // A drop can hold no files, as when dragging from Photos goes wrong.
+  let error = files.length === 0 ? 'The drop didn’t contain a file.' : null
+  for (const file of files) {
+    const kind = kindForFile(file)
+    if (!kind) {
+      error = `“${file.name}” doesn’t look like a video or audio file.`
+    } else if (imports.some((imported) => imported.kind === kind)) {
+      error = `Only one ${kind} file can be imported at a time.`
+    } else {
+      imports.push({ file, kind })
+    }
+  }
+  return { imports, error }
 }

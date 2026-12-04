@@ -33,7 +33,7 @@ export function TrackLane({
   ...clipProps
 }: Props) {
   const clip = clips[kind]
-  const hasClips = !!(clips.video || clips.audio)
+  const hasClips = clips.video !== null || clips.audio !== null
   return (
     <div className="relative flex items-center">
       {/* With both tracks empty, the timeline-wide prompt covers it. */}
