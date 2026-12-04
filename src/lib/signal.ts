@@ -51,6 +51,7 @@ export function fadeEdges(signal: Float64Array, steps: number): Float64Array {
   })
 }
 
+/* oxlint-disable eslint/no-param-reassign -- An in-place FFT, on buffers only crossCorrelate sees. */
 /**
  * In-place radix-2 FFT of a signal whose length is a power of 2. `inverse` skips the 1/n scale,
  * which only changes the size of every value, not which is largest.
@@ -92,6 +93,7 @@ function fft(re: Float64Array, im: Float64Array, inverse: boolean) {
     }
   }
 }
+/* oxlint-enable eslint/no-param-reassign */
 
 /**
  * How well `a` and `b` match at every possible `lag`, all at once: the sum of `a` times the

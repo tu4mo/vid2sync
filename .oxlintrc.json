@@ -21,13 +21,37 @@
       { "assertionStyle": "never" }
     ],
     "typescript/consistent-type-definitions": ["error", "type"],
-    "react/only-export-components": ["error", { "allowConstantExport": true }]
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": [
+      "error",
+      {
+        "props": true,
+        "ignorePropertyModificationsFor": ["e", "dragState", "video"]
+      }
+    ],
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["memo", "useCallback", "useMemo"],
+            "message": "The React Compiler memoizes for you."
+          }
+        ]
+      }
+    ],
+    "eslint/prefer-const": "error",
+    "react/no-multi-comp": "error",
+    "react/no-unstable-nested-components": "error"
   },
   "overrides": [
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
       "rules": {
-        "typescript/consistent-type-assertions": "off"
+        "typescript/consistent-type-assertions": "off",
+        "eslint/no-param-reassign": "off"
       }
     },
     {
@@ -36,6 +60,13 @@
         "eslint/no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["memo", "useCallback", "useMemo"],
+                "message": "The React Compiler memoizes for you."
+              }
+            ],
             "patterns": [
               {
                 "regex": "^\\.\\./[^.]|panels/",
@@ -52,6 +83,13 @@
         "eslint/no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["memo", "useCallback", "useMemo"],
+                "message": "The React Compiler memoizes for you."
+              }
+            ],
             "patterns": [
               {
                 "regex": "^\\.\\./\\.\\./[^.]|panels/",
@@ -68,6 +106,13 @@
         "eslint/no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["memo", "useCallback", "useMemo"],
+                "message": "The React Compiler memoizes for you."
+              }
+            ],
             "patterns": [
               {
                 "regex": "^\\.\\./\\.\\./\\.\\./[^.]|panels/",
@@ -84,6 +129,13 @@
         "eslint/no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["memo", "useCallback", "useMemo"],
+                "message": "The React Compiler memoizes for you."
+              }
+            ],
             "patterns": [
               {
                 "regex": "^\\.\\./\\.\\./",
