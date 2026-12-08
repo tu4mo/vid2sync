@@ -6,6 +6,7 @@
  * Several tools compare two signals with one of them shifted: `b` moved `lag` steps later than
  * `a` (a negative `lag` moves it earlier). Only the steps where both have a value count.
  */
+import FFT from 'fft.js'
 
 /** `signal` with its average taken off every value, so the result averages 0. */
 export function centred(signal: Float64Array): Float64Array {
@@ -51,50 +52,6 @@ export function fadeEdges(signal: Float64Array, steps: number): Float64Array {
   })
 }
 
-/* oxlint-disable eslint/no-param-reassign -- An in-place FFT, on buffers only crossCorrelate sees. */
-/**
- * In-place radix-2 FFT of a signal whose length is a power of 2. `inverse` skips the 1/n scale,
- * which only changes the size of every value, not which is largest.
- */
-function fft(re: Float64Array, im: Float64Array, inverse: boolean) {
-  const n = re.length
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1
-    for (; j & bit; bit >>= 1) {
-      j ^= bit
-    }
-    j ^= bit
-    if (i < j) {
-      ;[re[i], re[j]] = [re[j], re[i]]
-      ;[im[i], im[j]] = [im[j], im[i]]
-    }
-  }
-  for (let size = 2; size <= n; size <<= 1) {
-    const angle = ((inverse ? 2 : -2) * Math.PI) / size
-    const wRe = Math.cos(angle)
-    const wIm = Math.sin(angle)
-    const half = size >> 1
-    for (let start = 0; start < n; start += size) {
-      let uRe = 1
-      let uIm = 0
-      for (let k = 0; k < half; k++) {
-        const a = start + k
-        const b = a + half
-        const tRe = re[b] * uRe - im[b] * uIm
-        const tIm = re[b] * uIm + im[b] * uRe
-        re[b] = re[a] - tRe
-        im[b] = im[a] - tIm
-        re[a] += tRe
-        im[a] += tIm
-        const next = uRe * wRe - uIm * wIm
-        uIm = uRe * wIm + uIm * wRe
-        uRe = next
-      }
-    }
-  }
-}
-/* oxlint-enable eslint/no-param-reassign */
-
 /**
  * How well `a` and `b` match at every possible `lag`, all at once: the sum of `a` times the
  * shifted `b`, for every lag from `-(b.length - 1)` to `a.length - 1`, stored at index
@@ -109,27 +66,33 @@ export function crossCorrelate(
   whitening: number,
 ): Float64Array {
   const n = 2 ** Math.ceil(Math.log2(a.length + b.length))
-  // The FFT works in place, on buffers only this function sees.
-  const aRe = new Float64Array(n)
-  const aIm = new Float64Array(n)
-  const bRe = new Float64Array(n)
-  const bIm = new Float64Array(n)
-  aRe.set(a)
-  bRe.set(b)
-  fft(aRe, aIm, false)
-  fft(bRe, bIm, false)
-  // Multiply a by b's complex conjugate, then even out the magnitudes.
-  for (let i = 0; i < n; i++) {
-    const re = aRe[i] * bRe[i] + aIm[i] * bIm[i]
-    const im = aIm[i] * bRe[i] - aRe[i] * bIm[i]
-    const scale = (re * re + im * im) ** (whitening / 2) || 1
-    aRe[i] = re / scale
-    aIm[i] = im / scale
+  const fft = new FFT(n)
+  // Padded with zeros to `n`, so the shifted signals don't wrap round into each other.
+  function spectrum(signal: Float64Array) {
+    const padded = new Float64Array(n)
+    padded.set(signal)
+    const out = new Float64Array(n * 2)
+    fft.realTransform(out, padded)
+    fft.completeSpectrum(out)
+    return out
   }
-  fft(aRe, aIm, true)
+  const aSpectrum = spectrum(a)
+  const bSpectrum = spectrum(b)
+  // Multiply a by b's complex conjugate, then even out the magnitudes. Values are interleaved:
+  // the real part, then the imaginary part.
+  const product = new Float64Array(n * 2)
+  for (let i = 0; i < n * 2; i += 2) {
+    const re = aSpectrum[i] * bSpectrum[i] + aSpectrum[i + 1] * bSpectrum[i + 1]
+    const im = aSpectrum[i + 1] * bSpectrum[i] - aSpectrum[i] * bSpectrum[i + 1]
+    const scale = (re * re + im * im) ** (whitening / 2) || 1
+    product[i] = re / scale
+    product[i + 1] = im / scale
+  }
+  const scores = new Float64Array(n * 2)
+  fft.inverseTransform(scores, product)
   return Float64Array.from(
     { length: a.length + b.length - 1 },
-    (_, i) => aRe[(i - (b.length - 1) + n) % n],
+    (_, i) => scores[((i - (b.length - 1) + n) % n) * 2],
   )
 }
 
