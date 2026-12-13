@@ -24,14 +24,14 @@ const LABELS: Record<TrackKind, string> = {
   audio: 'Audio clip',
 }
 const WAVE_COLORS: Record<TrackKind, string> = {
-  video: '#9cc4ff',
-  audio: '#8ef0b8',
+  video: 'var(--color-video-wave)',
+  audio: 'var(--color-audio-wave)',
 }
-// Full class names, so Tailwind finds them in the source. Mixed into the panel colour rather than
-// see-through, so the track icons don't show through the clips scrolling over them.
+// Full class names, so Tailwind finds them in the source. Opaque, so the track icons don't show
+// through the clips scrolling over them. The border is an overlay, so it doesn't shift the waveform.
 const CLIP_BACKGROUNDS: Record<TrackKind, string> = {
-  video: 'bg-[color-mix(in_srgb,var(--color-video)_45%,var(--color-panel))]',
-  audio: 'bg-[color-mix(in_srgb,var(--color-audio)_45%,var(--color-panel))]',
+  video: 'bg-video after:border-video-line',
+  audio: 'bg-audio after:border-audio-line',
 }
 type ClipViewProps = {
   kind: TrackKind
@@ -104,7 +104,7 @@ export function ClipView({
     >
       <div
         className={clsx(
-          'absolute inset-0 overflow-clip rounded-md',
+          'absolute inset-0 overflow-clip rounded-md after:pointer-events-none after:absolute after:inset-0 after:rounded-md after:border',
           CLIP_BACKGROUNDS[kind],
         )}
       >

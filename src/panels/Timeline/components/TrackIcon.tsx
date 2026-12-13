@@ -15,7 +15,7 @@ type Props = {
 export function TrackIcon({ kind }: Props) {
   return (
     <div
-      className="flex items-center justify-center text-dim/50"
+      className="flex items-center justify-center text-track-icon"
       style={{ marginLeft: TRACK_ICON_INSET_PX, width: TRACK_ICON_WIDTH_PX }}
       role="img"
       aria-label={LABELS[kind]}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { clipSpan, type Clip } from '../../lib/clip'
+import { Glow } from './components/Glow'
 import { syncVideo } from './lib/syncVideo'
 
 type Props = {
@@ -34,16 +35,19 @@ export function Preview({ clip, time, playing, volume }: Props) {
   }, [volume, clip])
 
   return (
-    <main className="relative flex h-full items-center justify-center bg-black p-3">
+    <main className="relative flex h-full items-center justify-center overflow-hidden bg-black p-3">
       {clip ? (
-        <video
-          ref={ref}
-          src={clip.url}
-          className="max-h-full max-w-full rounded-md"
-          playsInline
-          preload="auto"
-          style={{ visibility: inside ? 'visible' : 'hidden' }}
-        />
+        <>
+          <Glow videoRef={ref} visible={inside} />
+          <video
+            ref={ref}
+            src={clip.url}
+            className="relative max-h-full max-w-full rounded-md"
+            playsInline
+            preload="auto"
+            style={{ visibility: inside ? 'visible' : 'hidden' }}
+          />
+        </>
       ) : (
         <h1 className="flex items-center gap-3 font-logo text-2xl tracking-[0.02em] text-white">
           <img

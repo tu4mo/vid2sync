@@ -71,7 +71,7 @@ export function SyncLane({ video, audio, viewport, onEdit }: Props) {
           style={{ left: -EDGE_PX, width: viewport }}
         >
           <div
-            className="pointer-events-auto flex items-center gap-1 rounded-md bg-panel px-1 text-xs font-semibold text-accent tabular-nums"
+            className="pointer-events-auto flex items-center gap-1 rounded-md bg-bg px-1 text-xs font-semibold text-accent tabular-nums"
             role="group"
             aria-label="Sync offset"
             // Keep the timeline from scrubbing (and deselecting) under the label.

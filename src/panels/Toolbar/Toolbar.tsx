@@ -81,7 +81,7 @@ export function Toolbar({
     // A fieldset, so disabling it disables every control in it, each with its usual disabled look.
     // Three columns, the outer two equal, so the nudge and sync controls sit in the middle.
     <fieldset
-      className="grid min-w-0 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2.5 border-b border-line bg-panel px-4"
+      className="grid min-w-0 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2.5 border-b border-toolbar-line bg-toolbar px-4"
       style={{ height: TOOLBAR_HEIGHT_PX }}
       disabled={disabled}
     >

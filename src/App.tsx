@@ -155,14 +155,14 @@ export function App() {
           />
         </Panel>
 
-        <Separator className="h-px bg-line transition-colors data-[separator=active]:bg-accent data-[separator=focus]:bg-line-strong data-[separator=hover]:bg-line-strong" />
+        <Separator className="h-px bg-toolbar-line transition-colors data-[separator=active]:bg-accent data-[separator=focus]:bg-line-strong data-[separator=hover]:bg-line-strong" />
 
         <Panel
           defaultSize={TOOLBAR_HEIGHT_PX + TIMELINE_HEIGHT_PX}
           minSize={TOOLBAR_HEIGHT_PX + TIMELINE_MIN_HEIGHT_PX}
           groupResizeBehavior="preserve-pixel-size"
         >
-          <div className="flex h-full flex-col bg-panel">
+          <div className="flex h-full flex-col bg-bg">
             <Toolbar
               disabled={busy}
               playing={playing}

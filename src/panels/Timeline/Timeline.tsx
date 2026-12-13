@@ -134,7 +134,7 @@ export function Timeline({
     >
       {/* Inert while disabled, so nothing can be clicked, focused or tabbed to. Isolated, so nothing inside, however high its z-index, draws over the spinner. */}
       <div
-        className="relative isolate grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] bg-panel"
+        className="relative isolate grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] bg-bg"
         inert={disabled}
       >
         {!hasClips && (
@@ -179,7 +179,7 @@ export function Timeline({
       </div>
       {disabled && (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-panel/70"
+          className="absolute inset-0 flex items-center justify-center bg-bg/70"
           role="status"
           aria-label="Working"
         >
