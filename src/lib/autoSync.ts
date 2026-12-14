@@ -90,18 +90,22 @@ function loudnessPerMs(sound: Sound): Float64Array {
     sound.getChannelData(channel),
   )
   const durationMs = Math.floor((sound.length * 1000) / sampleRate)
-  return Float64Array.from({ length: durationMs }, (_, ms) => {
+  // Plain loops rather than a callback per ms: this reads every sample, so it's the slowest step.
+  const loudness = new Float64Array(durationMs)
+  for (let ms = 0; ms < durationMs; ms++) {
     // Worked out for each ms rather than stepping a fixed count, so rates like 44.1 kHz don't drift.
     const start = Math.floor((ms * sampleRate) / 1000)
     const end = Math.floor(((ms + 1) * sampleRate) / 1000)
     let sum = 0
-    for (const samples of channels) {
+    for (let channel = 0; channel < numberOfChannels; channel++) {
+      const samples = channels[channel]
       for (let i = start; i < end; i++) {
         sum += samples[i] * samples[i]
       }
     }
-    return sum / ((end - start) * numberOfChannels)
-  })
+    loudness[ms] = sum / ((end - start) * numberOfChannels)
+  }
+  return loudness
 }
 
 /**
@@ -118,25 +122,25 @@ function loudnessJumps(
   for (let ms = 0; ms < loudness.length; ms++) {
     runningTotal[ms + 1] = runningTotal[ms] + loudness[ms]
   }
-  function windowLoudness(startMs: number, endMs: number) {
-    return runningTotal[endMs] - runningTotal[Math.max(0, startMs)]
-  }
   const silence =
     (runningTotal[loudness.length] / Math.max(1, loudness.length)) * SILENCE
   const count = Math.max(
     0,
     Math.floor((loudness.length - windowMs) / stepMs) + 1,
   )
-  return Float64Array.from({ length: count }, (_, step) => {
-    // The first window has nothing before it, so it can't be a jump.
-    if (step === 0) {
-      return 0
-    }
+  // The first window has nothing before it, so it can't be a jump: it stays 0.
+  const jumps = new Float64Array(count)
+  for (let step = 1; step < count; step++) {
     const at = step * stepMs
-    const before = windowLoudness(at - windowMs, at)
-    const now = windowLoudness(at, at + windowMs)
-    return Math.max(0, Math.log((now + silence) / (before + silence)))
-  })
+    const before =
+      runningTotal[at] - runningTotal[Math.max(0, at - windowMs)] + silence
+    const now = runningTotal[at + windowMs] - runningTotal[at] + silence
+    // Not getting louder is 0 anyway, so only a jump needs the (slow) log.
+    if (now > before) {
+      jumps[step] = Math.log(now / before)
+    }
+  }
+  return jumps
 }
 
 function hasEnoughJumps(jumps: Float64Array) {

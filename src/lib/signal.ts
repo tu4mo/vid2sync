@@ -10,9 +10,17 @@ import FFT from 'fft.js'
 
 /** `signal` with its average taken off every value, so the result averages 0. */
 export function centred(signal: Float64Array): Float64Array {
-  const average =
-    signal.reduce((sum, value) => sum + value, 0) / Math.max(1, signal.length)
-  return signal.map((value) => value - average)
+  // Plain loops rather than `reduce` and `map`: signals can be a million values long.
+  let sum = 0
+  for (let i = 0; i < signal.length; i++) {
+    sum += signal[i]
+  }
+  const average = sum / Math.max(1, signal.length)
+  const result = new Float64Array(signal.length)
+  for (let i = 0; i < signal.length; i++) {
+    result[i] = signal[i] - average
+  }
+  return result
 }
 
 /**
